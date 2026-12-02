@@ -13,3 +13,7 @@ databaseChangeLog:
       file: db/changelog/changes/06-insert-admin-to-users-table.yaml
   - include:
       file: db/changelog/changes/07-insert-admin-to-users-roles-table.yaml
+  - include:
+      file: db/changelog/changes/08-create-categories-table.yaml
+  - include:
+      file: db/changelog/changes/09-create-categories-books-table.yaml

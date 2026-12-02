@@ -5,10 +5,12 @@ import java.math.BigDecimal;
 import spring.bookstore.springbootintro.config.validation.ValidPriceRange;
 
 @ValidPriceRange
-public record BookSearchParameters(String title,
-                                   String author,
-                                   String isbn,
-                                   @PositiveOrZero(message = "must be >= 0")
-                                   BigDecimal minPrice,
-                                   @PositiveOrZero(message = "must be >= 0")
-                                   BigDecimal maxPrice) {}
+public record BookSearchParameters(
+        String title,
+        String author,
+        String isbn,
+        @PositiveOrZero(message = "must be >= 0")
+        BigDecimal minPrice,
+        @PositiveOrZero(message = "must be >= 0")
+        BigDecimal maxPrice
+) {}

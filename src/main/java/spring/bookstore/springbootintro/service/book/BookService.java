@@ -1,6 +1,5 @@
 package spring.bookstore.springbootintro.service.book;
 
-import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import spring.bookstore.springbootintro.dto.BookSearchParameters;
@@ -14,7 +13,7 @@ public interface BookService {
 
     Page<BookDto> getAll(Pageable pageable);
 
-    List<BookDto> searchBooks(BookSearchParameters bookSearchParameters);
+    Page<BookDto> searchBooks(BookSearchParameters bookSearchParameters, Pageable pageable);
 
     BookDto updateBookById(Long id, CreateBookRequestDto createBookRequestDto);
 

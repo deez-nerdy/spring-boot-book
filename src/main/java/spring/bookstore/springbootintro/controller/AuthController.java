@@ -18,8 +18,10 @@ import spring.bookstore.springbootintro.exception.RegistrationException;
 import spring.bookstore.springbootintro.security.AuthenticationService;
 import spring.bookstore.springbootintro.service.user.UserService;
 
-@Tag(name = "User registration, authentication",
-        description = "Endpoints for user registration, authentication")
+@Tag(
+        name = "User registration, authentication",
+        description = "Endpoints for user registration, authentication"
+)
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/auth")
@@ -29,7 +31,10 @@ public class AuthController {
 
     @PostMapping("/registration")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "User registration", description = "Register new user")
+    @Operation(
+            summary = "User registration",
+            description = "Register new user"
+    )
     public UserResponseDto registration(
             @RequestBody @Valid UserRegistrationRequestDto userRegistrationRequestDto
     ) throws RegistrationException {
@@ -38,7 +43,10 @@ public class AuthController {
 
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    @Operation(summary = "User login", description = "Authenticate user")
+    @Operation(
+            summary = "User login",
+            description = "Authenticate user"
+    )
     public UserLoginResponseDto login(
             @RequestBody @Valid UserLoginRequestDto userLoginRequestDto
     ) {
