@@ -46,7 +46,7 @@ public class Book {
     private String description;
     private String coverImage;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany
     @JoinTable(
             name = "categories_books",
             joinColumns = @JoinColumn(name = "book_id"),
