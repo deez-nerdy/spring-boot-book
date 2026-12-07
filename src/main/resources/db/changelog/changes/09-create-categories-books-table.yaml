@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 09-create-categories-books-table
+      author: kravtsov-nikita
+      changes:
+        - createTable:
+            tableName: categories_books
+            columns:
+              - column:
+                  name: category_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: book_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: categories_books
+            columnNames: category_id, book_id
+            constraintName: pk_categories_books
+        - addForeignKeyConstraint:
+            baseTableName: categories_books
+            baseColumnNames: category_id
+            referencedTableName: categories
+            referencedColumnNames: id
+            constraintName: fk_categories_books_category
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: categories_books
+            baseColumnNames: book_id
+            referencedTableName: books
+            referencedColumnNames: id
+            constraintName: fk_categories_books_book
+            onDelete: CASCADE

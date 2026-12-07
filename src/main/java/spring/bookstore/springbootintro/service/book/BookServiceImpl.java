@@ -1,6 +1,7 @@
 package spring.bookstore.springbootintro.service.book;
 
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,8 +14,10 @@ import spring.bookstore.springbootintro.dto.response.BookDto;
 import spring.bookstore.springbootintro.exception.EntityNotFoundException;
 import spring.bookstore.springbootintro.mapper.BookMapper;
 import spring.bookstore.springbootintro.model.Book;
+import spring.bookstore.springbootintro.model.Category;
 import spring.bookstore.springbootintro.repository.book.BookRepository;
 import spring.bookstore.springbootintro.repository.book.spec.BookSpecificationBuilder;
+import spring.bookstore.springbootintro.repository.category.CategoryRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +25,7 @@ public class BookServiceImpl implements BookService {
     private final BookRepository bookRepository;
     private final BookMapper bookMapper;
     private final BookSpecificationBuilder bookSpecificationBuilder;
+    private final CategoryRepository categoryRepository;
 
     @Transactional
     @Override
@@ -51,7 +55,14 @@ public class BookServiceImpl implements BookService {
     public BookDto updateBookById(Long id, CreateBookRequestDto requestBookDto) {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Can't find book with id: " + id));
+
         bookMapper.updateBookFromCreateBookRequestDto(requestBookDto, book);
+
+        Set<Category> requestedCategories = new HashSet<>(
+                categoryRepository.findAllById(requestBookDto.getCategoryIds())
+        );
+        book.setCategories(requestedCategories);
+
         Book savedBook = bookRepository.save(book);
         return bookMapper.toBookDto(savedBook);
     }
@@ -64,11 +75,9 @@ public class BookServiceImpl implements BookService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<BookDto> searchBooks(BookSearchParameters bookSearchParameters) {
+    public Page<BookDto> searchBooks(BookSearchParameters bookSearchParameters, Pageable pageable) {
         Specification<Book> specification = bookSpecificationBuilder.build(bookSearchParameters);
-        return bookRepository.findAll(specification)
-                .stream()
-                .map(bookMapper::toBookDto)
-                .toList();
+        Page<Book> page = bookRepository.findAll(specification, pageable);
+        return page.map(bookMapper::toBookDto);
     }
 }

@@ -44,7 +44,8 @@ public class SecurityConfig {
                                 .requestMatchers(AUTH_WHITELIST)
                                 .permitAll()
                                 .anyRequest()
-                                .authenticated())
+                                .authenticated()
+                )
                 .httpBasic(Customizer.withDefaults())
                 .sessionManagement(
                         session -> session
