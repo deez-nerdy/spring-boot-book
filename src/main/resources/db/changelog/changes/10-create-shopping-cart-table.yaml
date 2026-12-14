@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 11-create-shopping-cart-table
+      author: kravtsov-nikita
+      changes:
+        - createTable:
+            tableName: shopping_carts
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: bigint
+                  constraints:
+                    foreignKeyName: fk_shopping_carts_user
+                    references: users(id)
+                    nullable: false

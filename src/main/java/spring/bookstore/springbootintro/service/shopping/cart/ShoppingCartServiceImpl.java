@@ -1,0 +1,131 @@
+package spring.bookstore.springbootintro.service.shopping.cart;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import spring.bookstore.springbootintro.dto.response.ShoppingCartResponseDto;
+import spring.bookstore.springbootintro.exception.EntityNotFoundException;
+import spring.bookstore.springbootintro.mapper.ShoppingCartMapper;
+import spring.bookstore.springbootintro.model.Book;
+import spring.bookstore.springbootintro.model.CartItem;
+import spring.bookstore.springbootintro.model.ShoppingCart;
+import spring.bookstore.springbootintro.model.User;
+import spring.bookstore.springbootintro.repository.book.BookRepository;
+import spring.bookstore.springbootintro.repository.cart.item.CartItemRepository;
+import spring.bookstore.springbootintro.repository.shopping.cart.ShoppingCartRepository;
+import spring.bookstore.springbootintro.repository.user.UserRepository;
+
+@Service
+@RequiredArgsConstructor
+public class ShoppingCartServiceImpl implements ShoppingCartService {
+    private final ShoppingCartRepository shoppingCartRepository;
+    private final UserRepository userRepository;
+    private final CartItemRepository cartItemRepository;
+    private final BookRepository bookRepository;
+    private final ShoppingCartMapper shoppingCartMapper;
+
+    @Transactional
+    @Override
+    public void save() {
+        ShoppingCart shoppingCart = new ShoppingCart();
+        shoppingCartRepository.save(shoppingCart);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public ShoppingCartResponseDto get(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Can't find user with email: " + email)
+                );
+        ShoppingCart byUserId = shoppingCartRepository.findByUserId(user.getId());
+        return shoppingCartMapper.toDto(byUserId);
+    }
+
+    @Transactional
+    @Override
+    public void addBook(Long bookId, int quantity, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Can't find user with email: " + email)
+                );
+        ShoppingCart byUserId = shoppingCartRepository.findByUserId(user.getId());
+
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Can't find book with id: " + bookId)
+                );
+
+        CartItem cartItem = cartItemBuilder(byUserId, book, quantity);
+
+        byUserId.getItems()
+                .stream()
+                .filter(b -> b.getBook().getId().equals(cartItem.getBook().getId()))
+                .findFirst()
+                .ifPresentOrElse(b -> b.setQuantity(b.getQuantity() + quantity),
+                        () -> {
+                            byUserId.getItems().add(cartItem);
+                            cartItemRepository.save(cartItem);
+                        }
+                );
+
+    }
+
+    @Transactional
+    @Override
+    public void update(Long itemId, int newQuantity, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Can't find user with email: " + email)
+                );
+        ShoppingCart byUserId = shoppingCartRepository.findByUserId(user.getId());
+
+        byUserId.getItems()
+                .stream()
+                .filter(item -> item.getBook().getId().equals(itemId))
+                .findFirst()
+                .ifPresentOrElse(item -> item.setQuantity(newQuantity),
+                        () -> {
+                            throw new EntityNotFoundException("There is no such item with id: "
+                            + itemId + " in shopping cart");
+                        }
+                );
+    }
+
+    @Transactional
+    @Override
+    public void delete(Long itemId, String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Can't find user with email: " + email)
+                );
+        ShoppingCart byUserId = shoppingCartRepository.findByUserId(user.getId());
+
+        CartItem itemToDelete = cartItemRepository.findById(itemId)
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Can't find item with id: " + itemId)
+                );
+
+        byUserId.getItems()
+                .stream()
+                .filter(item -> item.getId().equals(itemId))
+                .findFirst()
+                .ifPresentOrElse(item -> {
+                    cartItemRepository.deleteById(itemToDelete.getId());
+                    byUserId.getItems().remove(itemToDelete);
+                },
+                        () -> {
+                            throw new EntityNotFoundException("There is no such item with id: "
+                                    + itemId + " in shopping cart");
+                        }
+                );
+    }
+
+    private CartItem cartItemBuilder(ShoppingCart shoppingCart, Book book, int quantity) {
+        CartItem cartItem = new CartItem();
+        cartItem.setShoppingCart(shoppingCart);
+        cartItem.setBook(book);
+        cartItem.setQuantity(quantity);
+        return cartItem;
+    }
+}
