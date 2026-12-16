@@ -13,13 +13,6 @@ databaseChangeLog:
         - dropForeignKeyConstraint:
             baseTableName: shopping_carts
             constraintName: fk_shopping_carts_user
-        - sql:
-            sql: UPDATE shopping_carts 
-                 SET id = user_id;
-                 UPDATE cart_items
-                 JOIN shopping_carts
-                 ON cart_items.shopping_cart_id = shopping_carts.id
-                 SET cart_items.shopping_cart_id = shopping_carts.user_id
         - dropColumn:
             tableName: shopping_carts
             columnName: user_id
