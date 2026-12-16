@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import spring.bookstore.springbootintro.dto.request.CartItemRequestDto;
+import spring.bookstore.springbootintro.dto.request.CartItemUpdateRequestDto;
 import spring.bookstore.springbootintro.dto.response.ShoppingCartResponseDto;
 import spring.bookstore.springbootintro.service.shopping.cart.ShoppingCartService;
 
@@ -47,13 +48,12 @@ public class ShoppingCartController {
             summary = "Add item to cart",
             description = "Add item to cart by book id"
     )
-    public void addBook(@RequestBody @Valid CartItemRequestDto cartItemDto,
-                        Authentication authentication) {
-        shoppingCartService.addBook(
-                cartItemDto.getItemId(),
-                cartItemDto.getQuantity(),
-                authentication.getName()
-        );
+    public ShoppingCartResponseDto addBook(
+            @RequestBody @Valid CartItemRequestDto cartItemDto,
+                        Authentication authentication
+    ) {
+        String email = authentication.getName();
+        return shoppingCartService.addBook(cartItemDto, email);
     }
 
     @PutMapping("/items/{cartItemId}")
@@ -63,11 +63,13 @@ public class ShoppingCartController {
             summary = "Update item quantity",
             description = "Update shopping cart item quantity by item id"
     )
-    public void update(@PathVariable("cartItemId") @NotNull(message = "is required") Long itemId,
-                       @NotNull(message = "is required") @RequestBody int newQuantity,
-                       Authentication authentication) {
+    public ShoppingCartResponseDto update(
+            @PathVariable("cartItemId") @NotNull(message = "is required") Long itemId,
+            @RequestBody CartItemUpdateRequestDto requestDto,
+            Authentication authentication
+    ) {
         String email = authentication.getName();
-        shoppingCartService.update(itemId, newQuantity, email);
+        return shoppingCartService.update(itemId, requestDto, email);
     }
 
     @DeleteMapping("/items/{cartItemId}")

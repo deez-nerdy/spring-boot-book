@@ -3,6 +3,8 @@ package spring.bookstore.springbootintro.service.shopping.cart;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import spring.bookstore.springbootintro.dto.request.CartItemRequestDto;
+import spring.bookstore.springbootintro.dto.request.CartItemUpdateRequestDto;
 import spring.bookstore.springbootintro.dto.response.ShoppingCartResponseDto;
 import spring.bookstore.springbootintro.exception.EntityNotFoundException;
 import spring.bookstore.springbootintro.mapper.ShoppingCartMapper;
@@ -24,13 +26,6 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     private final BookRepository bookRepository;
     private final ShoppingCartMapper shoppingCartMapper;
 
-    @Transactional
-    @Override
-    public void save() {
-        ShoppingCart shoppingCart = new ShoppingCart();
-        shoppingCartRepository.save(shoppingCart);
-    }
-
     @Transactional(readOnly = true)
     @Override
     public ShoppingCartResponseDto get(String email) {
@@ -44,52 +39,58 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     @Transactional
     @Override
-    public void addBook(Long bookId, int quantity, String email) {
+    public ShoppingCartResponseDto addBook(CartItemRequestDto cartItemDto, String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(
                         () -> new EntityNotFoundException("Can't find user with email: " + email)
                 );
-        ShoppingCart byUserId = shoppingCartRepository.findByUserId(user.getId());
+        ShoppingCart shopCart = shoppingCartRepository.findByUserId(user.getId());
 
-        Book book = bookRepository.findById(bookId)
+        Book book = bookRepository.findById(cartItemDto.getItemId())
                 .orElseThrow(
-                        () -> new EntityNotFoundException("Can't find book with id: " + bookId)
+                        () -> new EntityNotFoundException("Can't find book with id: "
+                                + cartItemDto.getItemId())
                 );
 
-        CartItem cartItem = cartItemBuilder(byUserId, book, quantity);
+        CartItem cartItem = cartItemBuilder(shopCart, book, cartItemDto.getQuantity());
 
-        byUserId.getItems()
+        shopCart.getItems()
                 .stream()
                 .filter(b -> b.getBook().getId().equals(cartItem.getBook().getId()))
                 .findFirst()
-                .ifPresentOrElse(b -> b.setQuantity(b.getQuantity() + quantity),
+                .ifPresentOrElse(b -> b.setQuantity(b.getQuantity() + cartItemDto.getQuantity()),
                         () -> {
-                            byUserId.getItems().add(cartItem);
+                            shopCart.getItems().add(cartItem);
                             cartItemRepository.save(cartItem);
                         }
                 );
-
+        return shoppingCartMapper.toDto(shopCart);
     }
 
     @Transactional
     @Override
-    public void update(Long itemId, int newQuantity, String email) {
+    public ShoppingCartResponseDto update(
+            Long itemId,
+            CartItemUpdateRequestDto requestDto,
+            String email
+    ) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(
                         () -> new EntityNotFoundException("Can't find user with email: " + email)
                 );
-        ShoppingCart byUserId = shoppingCartRepository.findByUserId(user.getId());
+        ShoppingCart shopCart = shoppingCartRepository.findByUserId(user.getId());
 
-        byUserId.getItems()
+        cartItemRepository.findByIdAndShoppingCartId(itemId, shopCart.getId())
                 .stream()
-                .filter(item -> item.getBook().getId().equals(itemId))
+                .filter(item -> item.getId().equals(itemId))
                 .findFirst()
-                .ifPresentOrElse(item -> item.setQuantity(newQuantity),
+                .ifPresentOrElse(item -> item.setQuantity(requestDto.getNewQuantity()),
                         () -> {
                             throw new EntityNotFoundException("There is no such item with id: "
                             + itemId + " in shopping cart");
                         }
                 );
+        return shoppingCartMapper.toDto(shopCart);
     }
 
     @Transactional
@@ -99,20 +100,20 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 .orElseThrow(
                         () -> new EntityNotFoundException("Can't find user with email: " + email)
                 );
-        ShoppingCart byUserId = shoppingCartRepository.findByUserId(user.getId());
+        ShoppingCart shopCart = shoppingCartRepository.findByUserId(user.getId());
 
         CartItem itemToDelete = cartItemRepository.findById(itemId)
                 .orElseThrow(
                         () -> new EntityNotFoundException("Can't find item with id: " + itemId)
                 );
 
-        byUserId.getItems()
+        shopCart.getItems()
                 .stream()
                 .filter(item -> item.getId().equals(itemId))
                 .findFirst()
                 .ifPresentOrElse(item -> {
                     cartItemRepository.deleteById(itemToDelete.getId());
-                    byUserId.getItems().remove(itemToDelete);
+                    shopCart.getItems().remove(itemToDelete);
                 },
                         () -> {
                             throw new EntityNotFoundException("There is no such item with id: "

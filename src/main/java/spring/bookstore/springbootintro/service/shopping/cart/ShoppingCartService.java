@@ -1,15 +1,16 @@
 package spring.bookstore.springbootintro.service.shopping.cart;
 
+import spring.bookstore.springbootintro.dto.request.CartItemRequestDto;
+import spring.bookstore.springbootintro.dto.request.CartItemUpdateRequestDto;
 import spring.bookstore.springbootintro.dto.response.ShoppingCartResponseDto;
 
 public interface ShoppingCartService {
-    void save();
 
     ShoppingCartResponseDto get(String email);
 
-    void addBook(Long bookId, int quantity, String email);
+    ShoppingCartResponseDto addBook(CartItemRequestDto cartItemDto, String email);
 
-    void update(Long itemId, int newQuantity, String email);
+    ShoppingCartResponseDto update(Long itemId, CartItemUpdateRequestDto requestDto, String email);
 
     void delete(Long itemId, String email);
 }

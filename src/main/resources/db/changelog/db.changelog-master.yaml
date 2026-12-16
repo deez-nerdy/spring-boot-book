@@ -21,3 +21,5 @@ databaseChangeLog:
       file: db/changelog/changes/10-create-shopping-cart-table.yaml
   - include:
       file: db/changelog/changes/11-create-cart-items-table.yaml
+  - include:
+      file: db/changelog/changes/12-change-id-column-shopping-carts-table.yaml
