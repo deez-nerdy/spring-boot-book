@@ -26,6 +26,14 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     private final BookRepository bookRepository;
     private final ShoppingCartMapper shoppingCartMapper;
 
+    @Override
+    public void bindToUser(User user) {
+        ShoppingCart shoppingCart = new ShoppingCart();
+        shoppingCart.setUser(user);
+
+        shoppingCartRepository.save(shoppingCart);
+    }
+
     @Transactional(readOnly = true)
     @Override
     public ShoppingCartResponseDto get(String email) {
@@ -82,7 +90,6 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
         cartItemRepository.findByIdAndShoppingCartId(itemId, shopCart.getId())
                 .stream()
-                .filter(item -> item.getId().equals(itemId))
                 .findFirst()
                 .ifPresentOrElse(item -> item.setQuantity(requestDto.getNewQuantity()),
                         () -> {
@@ -107,9 +114,8 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                         () -> new EntityNotFoundException("Can't find item with id: " + itemId)
                 );
 
-        shopCart.getItems()
+        cartItemRepository.findByIdAndShoppingCartId(itemId, shopCart.getId())
                 .stream()
-                .filter(item -> item.getId().equals(itemId))
                 .findFirst()
                 .ifPresentOrElse(item -> {
                     cartItemRepository.deleteById(itemToDelete.getId());

@@ -9,14 +9,13 @@ databaseChangeLog:
               - column:
                   name: id
                   type: bigint
-                  autoIncrement: true
                   constraints:
                     primaryKey: true
                     nullable: false
-              - column:
-                  name: user_id
-                  type: bigint
-                  constraints:
-                    foreignKeyName: fk_shopping_carts_user
-                    references: users(id)
-                    nullable: false
+              - addForeignKeyConstraint:
+                  baseTableName: shopping_carts
+                  baseColumnNames: id
+                  referencedTableName: users
+                  referencedColumnNames: id
+                  constraintName: fk_shopping_carts_id
+                  onDelete: CASCADE

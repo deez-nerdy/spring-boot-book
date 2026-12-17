@@ -9,6 +9,7 @@ import lombok.Setter;
 @Setter
 public class CartItemRequestDto {
     @NotNull(message = "is required")
+    @Positive
     private Long itemId;
 
     @Positive
