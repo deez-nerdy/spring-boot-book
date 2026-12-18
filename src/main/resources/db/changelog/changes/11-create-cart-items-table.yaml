@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 10-create-cart-items-table
+      author: kravtsov-nikita
+      changes:
+        - createTable:
+            tableName: cart_items
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: shopping_cart_id
+                  type: bigint
+                  constraints:
+                    foreignKeyName: fk_cart_items_shopping_cart
+                    references: shopping_carts(id)
+                    nullable: false
+              - column:
+                  name: book_id
+                  type: bigint
+                  constraints:
+                    foreignKeyName: fk_cart_items_book
+                    references: books(id)
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: INTEGER
+                  constraints:
+                    nullable: false

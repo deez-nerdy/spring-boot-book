@@ -31,6 +31,12 @@ public class BookServiceImpl implements BookService {
     @Override
     public BookDto save(CreateBookRequestDto requestBookDto) {
         Book book = bookMapper.toModel(requestBookDto);
+
+        Set<Category> categories = new HashSet<>(
+                categoryRepository.findAllById(requestBookDto.getCategoryIds())
+        );
+        book.setCategories(categories);
+
         Book savedBook = bookRepository.save(book);
         return bookMapper.toBookDto(savedBook);
     }
@@ -58,10 +64,10 @@ public class BookServiceImpl implements BookService {
 
         bookMapper.updateBookFromCreateBookRequestDto(requestBookDto, book);
 
-        Set<Category> requestedCategories = new HashSet<>(
+        Set<Category> categories = new HashSet<>(
                 categoryRepository.findAllById(requestBookDto.getCategoryIds())
         );
-        book.setCategories(requestedCategories);
+        book.setCategories(categories);
 
         Book savedBook = bookRepository.save(book);
         return bookMapper.toBookDto(savedBook);

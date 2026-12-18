@@ -14,6 +14,7 @@ import spring.bookstore.springbootintro.model.RoleName;
 import spring.bookstore.springbootintro.model.User;
 import spring.bookstore.springbootintro.repository.role.RoleRepository;
 import spring.bookstore.springbootintro.repository.user.UserRepository;
+import spring.bookstore.springbootintro.service.shopping.cart.ShoppingCartService;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +23,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
+    private final ShoppingCartService shoppingCartService;
 
     @Transactional
     @Override
@@ -41,6 +43,8 @@ public class UserServiceImpl implements UserService {
         user.setRoles(Set.of(userRole));
 
         User savedUser = userRepository.save(user);
+        shoppingCartService.bindToUser(savedUser);
+
         return userMapper.toUserResponse(savedUser);
     }
 }
