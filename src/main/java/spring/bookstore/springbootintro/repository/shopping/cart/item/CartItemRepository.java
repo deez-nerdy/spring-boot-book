@@ -1,4 +1,4 @@
-package spring.bookstore.springbootintro.repository.cart.item;
+package spring.bookstore.springbootintro.repository.shopping.cart.item;
 
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
