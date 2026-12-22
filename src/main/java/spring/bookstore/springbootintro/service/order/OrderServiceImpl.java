@@ -84,7 +84,7 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(
-                () -> new EntityNotFoundException("Can't find order with id: " + orderId)
+                        () -> new EntityNotFoundException("Can't find order with id: " + orderId)
         );
 
         order.setStatus(statusRepository.findByStatusName(patchDto.getStatus()));
