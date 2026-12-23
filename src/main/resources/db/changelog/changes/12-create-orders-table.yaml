@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 13-create-orders-table
+      id: 12-create-orders-table
       author: kravtsov-nikita
       changes:
         - createTable:
@@ -22,10 +22,8 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: status
-                  type: bigint
+                  type: varchar(50)
                   constraints:
-                    foreignKeyName: fk_orders_status
-                    references: statuses(id)
                     nullable: false
               - column:
                   name: total

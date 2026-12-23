@@ -18,20 +18,19 @@ import spring.bookstore.springbootintro.model.Order;
 import spring.bookstore.springbootintro.model.OrderItem;
 import spring.bookstore.springbootintro.model.ShoppingCart;
 import spring.bookstore.springbootintro.model.Status;
-import spring.bookstore.springbootintro.model.StatusName;
 import spring.bookstore.springbootintro.model.User;
 import spring.bookstore.springbootintro.repository.order.OrderRepository;
+import spring.bookstore.springbootintro.repository.order.item.OrderItemRepository;
 import spring.bookstore.springbootintro.repository.shopping.cart.ShoppingCartRepository;
-import spring.bookstore.springbootintro.repository.status.StatusRepository;
 import spring.bookstore.springbootintro.repository.user.UserRepository;
 
 @Service
 @RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
     private final ShoppingCartRepository shoppingCartRepository;
     private final UserRepository userRepository;
-    private final StatusRepository statusRepository;
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
 
@@ -47,9 +46,8 @@ public class OrderServiceImpl implements OrderService {
                                 )
                         );
         ShoppingCart shopCart = shoppingCartRepository.findByUserId(user.getId());
-        Status status = statusRepository.findByStatusName(StatusName.CREATED);
 
-        Order order = cartToOrder(shopCart, user, status, requestDto.getShippingAddress());
+        Order order = cartToOrder(shopCart, user, requestDto.getShippingAddress());
         order.setTotal(order.getOrderItems()
                 .stream()
                 .map(orderItem
@@ -87,7 +85,7 @@ public class OrderServiceImpl implements OrderService {
                         () -> new EntityNotFoundException("Can't find order with id: " + orderId)
         );
 
-        order.setStatus(statusRepository.findByStatusName(patchDto.getStatus()));
+        order.setStatus(patchDto.getStatus());
         return orderMapper.toDto(order);
     }
 
@@ -121,26 +119,25 @@ public class OrderServiceImpl implements OrderService {
                                         "Can't find user with email: " + email
                                 )
                         );
-        Order order = orderRepository.findByIdAndUserId(orderId, user.getId());
 
         OrderItem item =
-                order.getOrderItems().stream()
-                        .filter(i -> i.getId().equals(itemId))
-                        .findFirst()
+                orderItemRepository
+                        .findByIdAndOrderIdAndOrderUserId(itemId, orderId, user.getId())
                         .orElseThrow(
                                 () -> new EntityNotFoundException(
-                                        "There is no such item with id: " + itemId + " in order"
+                                        "Can't find item with id: " + itemId
+                                                + "in order with id: " + orderId
                                 )
                         );
         return orderItemMapper.toDto(item);
     }
 
     private Order cartToOrder(
-            ShoppingCart shoppingCart, User user, Status status, String shippingAddress) {
+            ShoppingCart shoppingCart, User user, String shippingAddress) {
         Order order = orderMapper.toOrderFromShoppingCart(shoppingCart);
         order.getOrderItems().forEach(orderItem -> orderItem.setOrder(order));
         order.setUser(user);
-        order.setStatus(status);
+        order.setStatus(Status.CREATED);
         order.setOrderDate(LocalDateTime.now());
         order.setShippingAddress(shippingAddress);
         return order;

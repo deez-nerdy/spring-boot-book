@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 14-create-order-items-table
+      id: 13-create-order-items-table
       author: kravtsov-nikita
       changes:
         - createTable:

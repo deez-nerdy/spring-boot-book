@@ -37,7 +37,7 @@ public class OrderController {
             summary = "Create order",
             description = "Create order from shopping cart items"
     )
-    CreateOrderResponseDto save(
+    public CreateOrderResponseDto save(
             @RequestBody @Valid OrderCreateRequestDto requestDto,
             Authentication authentication
     ) {
@@ -51,7 +51,7 @@ public class OrderController {
             summary = "Get order history",
             description = "Get list of all orders"
     )
-    List<OrderResponseDto> getAll(
+    public List<OrderResponseDto> getAll(
             Authentication authentication
     ) {
         String email = authentication.getName();
@@ -64,7 +64,7 @@ public class OrderController {
             summary = "Update order status",
             description = "Update exist order status to status from input"
     )
-    OrderResponseDto updateOrderStatus(
+    public OrderResponseDto updateOrderStatus(
             @PathVariable Long id,
             @RequestBody @Valid OrderStatusPatchRequestDto patchDto
     ) {
@@ -77,7 +77,7 @@ public class OrderController {
             summary = "Get item list",
             description = "Get list of all items from one order by id"
     )
-    List<OrderItemResponseDto> getAllItems(
+    public List<OrderItemResponseDto> getAllItems(
             @PathVariable Long orderId,
             Authentication authentication
     ) {
@@ -91,7 +91,7 @@ public class OrderController {
             summary = "Get item by id",
             description = "Get item from specific order by order id and item id"
     )
-    OrderItemResponseDto getItemById(
+    public OrderItemResponseDto getItemById(
             @PathVariable Long orderId,
             @PathVariable Long itemId,
             Authentication authentication

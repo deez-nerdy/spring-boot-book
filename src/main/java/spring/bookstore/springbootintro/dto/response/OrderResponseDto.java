@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
-import spring.bookstore.springbootintro.model.StatusName;
+import spring.bookstore.springbootintro.model.Status;
 
 @Getter
 @Setter
@@ -14,5 +14,5 @@ public class OrderResponseDto {
     private List<OrderItemResponseDto> orderItems;
     private LocalDateTime orderDate;
     private Double total;
-    private StatusName status;
+    private Status status;
 }

@@ -10,7 +10,6 @@ import spring.bookstore.springbootintro.model.ShoppingCart;
 @Mapper(componentModel = "spring", uses = OrderItemMapper.class)
 public interface OrderMapper {
     @Mapping(target = "userId", source = "user.id")
-    @Mapping(target = "status", source = "status.statusName")
     OrderResponseDto toDto(Order order);
 
     CreateOrderResponseDto toCreateOrderResponseDto(Order order);
