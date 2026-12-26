@@ -50,7 +50,7 @@ public class ShoppingCartController {
     )
     public ShoppingCartResponseDto addBook(
             @RequestBody @Valid CartItemRequestDto cartItemDto,
-                        Authentication authentication
+            Authentication authentication
     ) {
         String email = authentication.getName();
         return shoppingCartService.addBook(cartItemDto, email);

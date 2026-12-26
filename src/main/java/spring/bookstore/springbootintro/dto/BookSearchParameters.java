@@ -13,4 +13,4 @@ public record BookSearchParameters(
         BigDecimal minPrice,
         @PositiveOrZero(message = "must be >= 0")
         BigDecimal maxPrice
-) {}
+) { }

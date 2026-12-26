@@ -13,8 +13,8 @@ import spring.bookstore.springbootintro.model.CartItem;
 import spring.bookstore.springbootintro.model.ShoppingCart;
 import spring.bookstore.springbootintro.model.User;
 import spring.bookstore.springbootintro.repository.book.BookRepository;
-import spring.bookstore.springbootintro.repository.cart.item.CartItemRepository;
 import spring.bookstore.springbootintro.repository.shopping.cart.ShoppingCartRepository;
+import spring.bookstore.springbootintro.repository.shopping.cart.item.CartItemRepository;
 import spring.bookstore.springbootintro.repository.user.UserRepository;
 
 @Service
@@ -41,8 +41,8 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
                 .orElseThrow(
                         () -> new EntityNotFoundException("Can't find user with email: " + email)
                 );
-        ShoppingCart byUserId = shoppingCartRepository.findByUserId(user.getId());
-        return shoppingCartMapper.toDto(byUserId);
+        ShoppingCart shopCart = shoppingCartRepository.findByUserId(user.getId());
+        return shoppingCartMapper.toDto(shopCart);
     }
 
     @Transactional
