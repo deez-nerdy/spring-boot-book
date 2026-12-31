@@ -35,3 +35,6 @@ build/
 ### LOCAL DATA###
 application-local.properties
 admin-data-local
+
+### Docker variables###
+.env
